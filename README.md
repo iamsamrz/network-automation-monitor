@@ -20,6 +20,14 @@ The JSON report records endpoint status and response time, any changed report pa
 
 Edit [portfolio.json](portfolio.json) or pass `--config path/to/portfolio.json` to monitor another set of public HTTPS endpoints and a compatible replay pair. The endpoint checks measure public availability. The [Network Cutover Lab link check](https://github.com/iamsamrz/network-cutover-lab/actions/workflows/report-links.yml) separately verifies that report links are present across the README, GitHub Project, and portfolio.
 
+## Triage failures
+
+```sh
+python3 monitor.py --triage
+```
+
+This writes `monitor-report.md` and `monitor-report.json`. The Markdown shows what failed and what to check next. JSON adds structured findings with codes such as `endpoint_unreachable`, `download_failed`, and `report_mismatch`. Mismatches list the affected file paths. A healthy run reports no findings. Use `--output another.json` to choose a different JSON path and a matching `.md` filename.
+
 ## GitHub Actions
 
-The monitor runs daily at **13:41 UTC** and on demand. Each run uploads its JSON report, including when a monitored check fails. Run local tests with `python3 -m unittest discover -s tests -v`.
+The monitor runs daily at **13:41 UTC** and on demand. Each live run shows the Markdown triage summary in Actions and uploads both formats, including when a monitored check fails. Run local tests with `python3 -m unittest discover -s tests -v`.
