@@ -21,12 +21,16 @@ def findings_for(endpoints, replay):
         for error in replay["archive_errors"]:
             kind = error["kind"]
             problem = "Report download failed" if kind == "download_failed" else "Report ZIP is invalid"
+            if kind == "download_failed":
+                next_step = "Check the portfolio deployment and verify the ZIP is served from the expected public URL."
+            else:
+                next_step = "Open the downloaded ZIP locally and republish the affected archive from the verified replay run if it cannot be read."
             findings.append({
                 "kind": kind,
                 "title": f"{problem}: {', '.join(error['architectures']).upper()}",
                 "url": error["url"],
                 "detail": error["error"],
-                "next_step": "Check the portfolio deployment and verify the ZIP is served from the expected public URL.",
+                "next_step": next_step,
             })
     elif "changed_files" in replay:
         findings.append({
