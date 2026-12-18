@@ -1,0 +1,38 @@
+name: Verify fictional triage scenarios
+
+on:
+  push:
+    branches: [verify/triage-actions-scenarios]
+
+permissions:
+  contents: read
+
+jobs:
+  triage:
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [unreachable-repo, broken-download, mismatched-reports, healthy]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Run the fictional case and verify its findings
+        env:
+          PYTHONPATH: .
+          SCENARIO: ${{ matrix.scenario }}
+        run: python3 tests/run_triage_fixture.py "$SCENARIO"
+      - name: Show the triage decision and next step
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          printf 'Fixture: **%s**\n\n' "$SCENARIO" >> "$GITHUB_STEP_SUMMARY"
+          cat monitor-report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: triage-${{ matrix.scenario }}
+          path: |
+            monitor-report.md
+            monitor-report.json
+          if-no-files-found: error
