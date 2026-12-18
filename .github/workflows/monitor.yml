@@ -27,10 +27,19 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - run: python3 monitor.py --output monitor-report.json
+      - name: Run the monitor and write triage reports
+        run: python3 monitor.py --triage --output monitor-report.json
+      - name: Show the triage summary
+        if: always()
+        run: |
+          if test -f monitor-report.md; then
+            cat monitor-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
           name: network-automation-monitor-report
-          path: monitor-report.json
+          path: |
+            monitor-report.json
+            monitor-report.md
           if-no-files-found: error
